@@ -8,7 +8,7 @@
       "ei": 100,
       "developer": "510-Pyro",
       "dilution": "1:100",
-      "development_seconds": 120,
+      "development_seconds": 10,
       "agitation": {
         "type": "ilford_standard",
         "initial_seconds": 60,
@@ -22,14 +22,14 @@
         }
       },
       "stop_bath": {
-        "name": "None",
-        "method": "none",
-        "duration_seconds": 0,
-        "changes": 0
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 2
       },
       "fixer": {
         "name": "Eco-Zone Fix",
-        "duration_seconds": 120,
+        "duration_seconds": 130,
         "agitation": {
           "type": "ilford_standard",
           "initial_seconds": 60,
@@ -42,7 +42,11 @@
           }
         }
       },
-      "wash": [],
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ],
       "test_recipe": true
     },
     {
