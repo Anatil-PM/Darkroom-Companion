@@ -7,3 +7,7 @@ F-stop timer mode - inconsistencies between calculated time and timer start poin
  - 7 X 2^{-1} = 3.5 seconds
  
 Timer pause cannot be tested in Wokwi due speed of emulation - will be tested in hardware.
+MODE button (2x encoder button in real hardware) needs to pull back from the selected calculator mode to the calculator selection screen.
+Calculator modes calculate to 2 decimal points - correction will be to round to only 1.
+Add step through exposure steps in the F-Stop Exposure strip planner to the left encoder as well as the right encoder.
+On screen instructions needed for dodge / burn planning calculator.
