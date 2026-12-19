@@ -1,3 +1,9 @@
 B&W Paper mode - text needs to be red
 F-stop timer mode - inconsistencies between calculated time and timer start point need rectifying.
+ - For a 7-second baseline at −0.75 stops:
+ - 7 X 2^-0.75 = 4.162 seconds
+ - Rounded to one decimal place, that is 4.2 seconds.
+ - The timer starting at 3.5 seconds is wrong. That's exactly half the baseline:
+ - 7 X 2^{-1} = 3.5 seconds
+ 
 Timer pause cannot be tested in Wokwi due speed of emulation - will be tested in hardware.
