@@ -1,13 +1,7 @@
-B&W Paper mode - text needs to be red
-F-stop timer mode - inconsistencies between calculated time and timer start point need rectifying.
- - For a 7-second baseline at −0.75 stops:
- - 7 X 2^-0.75 = 4.162 seconds
- - Rounded to one decimal place, that is 4.2 seconds.
- - The timer starting at 3.5 seconds is wrong. That's exactly half the baseline:
- - 7 X 2^{-1} = 3.5 seconds
- 
 Timer pause cannot be tested in Wokwi due speed of emulation - will be tested in hardware.
-MODE button (2x encoder button in real hardware) needs to pull back from the selected calculator mode to the calculator selection screen.
-Calculator modes calculate to 2 decimal points - correction will be to round to only 1.
 Add step through exposure steps in the F-Stop Exposure strip planner to the left encoder as well as the right encoder.
 On screen instructions needed for dodge / burn planning calculator.
+MODE button (2x encoder button in real hardware) needs to pull back from the selected calculator mode to the calculator selection screen. - RESOLVED
+Calculator modes calculate to 2 decimal points - correction will be to round to only 1. - RESOLVED
+B&W Paper mode - text needs to be red - RESOLVED
+F-stop timer mode - inconsistencies between calculated time and timer start point need rectifying. - RESOLVED
