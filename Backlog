@@ -1,0 +1,44 @@
+Film module - temperature compensation
+
+Session and chemistry tracking
+
+    Session history: number of strips, prints and print-size information.
+    Chemistry usage and exhaustion tracking.
+    User-defined presets and reusable workflows.
+    User-defined film recipes and easier recipe management.
+    A "step complete" workflow for enlargers that are not electrically connected to the companion.
+    Repeat support with sensible limits.
+
+Optional Home Assistant integration
+
+    MQTT communication with Home Assistant.
+    Session and print history reporting.
+    Chemistry tracking and notifications.
+    Device status and environmental data reporting.
+
+The device must remain fully useful when Home Assistant or the network is unavailable.
+Modular hardware extensions
+
+Potential add-on modules, connected through modular/non-captive wiring where appropriate:
+
+    Enlarger mains switching: an appropriately isolated solid-state relay or equivalent switching solution.
+    Enlarger LED control: independent red, green and blue LED channel control for a custom variable-contrast light source.
+    Environmental monitoring: a separate sensor module; an SEN54-class VOC/particulate sensor is a candidate.
+    Negative analysis: a separate print-analysis module; an AS7341-class spectral sensor is a candidate.
+
+These are proposed modules and candidate components, not confirmed or implemented hardware.
+Split-grade printing assistant
+
+A split-grade helper is planned. The proposed starting workflow is:
+
+    Make a Grade 2 exposure test to establish a baseline.
+    Determine the shadow exposure/contrast requirement.
+    Determine the highlight exposure/contrast requirement.
+    Calculate a suggested initial split-grade exposure.
+
+Sensor-assisted analysis of a projected negative is exploratory and is not a validated capability.
+Timekeeping and convenience
+
+    NTP-based timekeeping when network access is available, without making network time a requirement for core operation.
+    Presets and user-defined workflows.
+    Improved session records and recovery support.
