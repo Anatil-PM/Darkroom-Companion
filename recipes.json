@@ -1,0 +1,1070 @@
+{
+  "schema_version": 2,
+  "reference_temperature_c": 20,
+  "recipes": [
+    {
+      "film": "ZZ TEST FILM",
+      "format": "135",
+      "ei": 100,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 10,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 2
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 130,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ],
+      "test_recipe": true
+    },
+    {
+      "film": "Delta 100",
+      "format": "135",
+      "ei": 100,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 555,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 100",
+      "format": "120",
+      "ei": 100,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 555,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 100",
+      "format": "4x5",
+      "ei": 100,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 555,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 400",
+      "format": "135",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 630,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 400",
+      "format": "120",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 630,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 400",
+      "format": "4x5",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 630,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 3200",
+      "format": "135",
+      "ei": 1600,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 810,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 3200",
+      "format": "120",
+      "ei": 1600,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 810,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 3200",
+      "format": "135",
+      "ei": 3200,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 1380,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "Delta 3200",
+      "format": "120",
+      "ei": 3200,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 1380,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "FP4",
+      "format": "135",
+      "ei": 125,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 600,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "FP4",
+      "format": "120",
+      "ei": 125,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 600,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "FP4",
+      "format": "4x5",
+      "ei": 125,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 600,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "135",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 495,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "120",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 570,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "4x5",
+      "ei": 400,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 570,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "135",
+      "ei": 800,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 810,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "120",
+      "ei": 800,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 810,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "4x5",
+      "ei": 800,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 810,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "135",
+      "ei": 1600,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 1680,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "120",
+      "ei": 1600,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 1680,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    },
+    {
+      "film": "HP5",
+      "format": "4x5",
+      "ei": 1600,
+      "developer": "510-Pyro",
+      "dilution": "1:100",
+      "development_seconds": 1680,
+      "agitation": {
+        "type": "ilford_standard",
+        "initial_seconds": 60,
+        "interval_seconds": 60,
+        "duration_seconds": 10,
+        "events": [],
+        "attention_beep": {
+          "enabled": true,
+          "frequency_hz": 1800,
+          "duration_ms": 100
+        }
+      },
+      "stop_bath": {
+        "name": "Water",
+        "method": "timed_changes",
+        "duration_seconds": 10,
+        "changes": 4
+      },
+      "fixer": {
+        "name": "Eco-Zone Fix",
+        "duration_seconds": 300,
+        "agitation": {
+          "type": "ilford_standard",
+          "initial_seconds": 60,
+          "interval_seconds": 60,
+          "duration_seconds": 10,
+          "attention_beep": {
+            "enabled": true,
+            "frequency_hz": 1800,
+            "duration_ms": 100
+          }
+        }
+      },
+      "wash": [
+        "5 inversions",
+        "10 inversions",
+        "20 inversions"
+      ]
+    }
+  ],
+  "default_recipe": {
+    "film": "ZZ TEST FILM",
+    "format": "135",
+    "ei": 100
+  }
+}
