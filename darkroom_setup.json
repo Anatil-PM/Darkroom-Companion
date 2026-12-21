@@ -3,30 +3,30 @@
   "active_setup": {
     "enlarger_id": "intrepid_compact",
     "paper_id": "mg_rc_deluxe",
-    "filtration_id": "standard"
+    "filtration_id": "intrepid_compact_standard"
   },
   "enlargers": [
     {
       "id": "intrepid_compact",
       "name": "Intrepid Compact",
-      "optical_system": "unknown",
+      "optical_system": "Diffuser",
       "head_type": "colour_led",
       "light_source": "colour_led",
       "filtration_system": "led_channel_mixing",
       "filter_position": "head",
       "variable_contrast": true,
-      "notes": "Optical system to be confirmed. Can also be used with under-lens filters."
+      "notes": "Can also be used with under-lens filters."
     },
     {
       "id": "intrepid_mk1",
       "name": "Intrepid Mk1 4x5",
-      "optical_system": "unknown",
+      "optical_system": "Diffuser",
       "head_type": "white_led",
       "light_source": "white_led",
       "filtration_system": "multigrade_filters",
       "filter_position": "below_lens",
-      "variable_contrast": true,
-      "notes": "Optical system to be confirmed."
+      "variable_contrast": false,
+      "notes": "Under lens filtration only."
     }
   ],
   "papers": [
@@ -47,9 +47,9 @@
         "2.5": 1.0,
         "3": 1.0,
         "3.5": 1.0,
-        "4": 2.0,
-        "4.5": 2.0,
-        "5": 2.0
+        "4": 1.0,
+        "4.5": 1.0,
+        "5": 1.0
       },
       "calibration_required": false
     },
@@ -149,10 +149,10 @@
   ],
   "filtration_profiles": [
     {
-      "id": "standard",
-      "name": "Standard filtration",
+      "id": "intrepid_compact_standard",
+      "name": "Built in LED colour changes",
       "position": "configured",
-      "manufacturer": "user_configured",
+      "manufacturer": "Intrepid",
       "grade_factors": {
         "00": 1.0,
         "0": 1.0,
@@ -163,9 +163,9 @@
         "2.5": 1.0,
         "3": 1.0,
         "3.5": 1.0,
-        "4": 1.0,
-        "4.5": 1.0,
-        "5": 1.0
+        "4": 2.0,
+        "4.5": 2.0,
+        "5": 2.0
       },
       "calibration_required": false
     },
