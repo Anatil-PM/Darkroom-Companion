@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "active_setup": {
+    "enlarger_id": "intrepid_compact",
+    "paper_id": "mg_rc_deluxe",
+    "filtration_id": "standard"
+  },
+  "enlargers": [
+    {
+      "id": "intrepid_compact",
+      "name": "Intrepid Compact",
+      "optical_system": "unknown",
+      "head_type": "colour_led",
+      "light_source": "colour_led",
+      "filtration_system": "led_channel_mixing",
+      "filter_position": "head",
+      "variable_contrast": true,
+      "notes": "Optical system to be confirmed. Can also be used with under-lens filters."
+    },
+    {
+      "id": "intrepid_mk1",
+      "name": "Intrepid Mk1 4x5",
+      "optical_system": "unknown",
+      "head_type": "white_led",
+      "light_source": "white_led",
+      "filtration_system": "multigrade_filters",
+      "filter_position": "below_lens",
+      "variable_contrast": true,
+      "notes": "Optical system to be confirmed."
+    }
+  ],
+  "papers": [
+    {
+      "id": "mgiv_rc",
+      "name": "Ilford MULTIGRADE IV RC",
+      "manufacturer": "Ilford",
+      "base": "rc",
+      "generation": "iv",
+      "compensation_preset": "double",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": 2.0,
+        "4.5": 2.0,
+        "5": 2.0
+      },
+      "calibration_required": false
+    },
+    {
+      "id": "mgiv_fb",
+      "name": "Ilford MULTIGRADE IV FB",
+      "manufacturer": "Ilford",
+      "base": "fb",
+      "generation": "iv",
+      "compensation_preset": "custom",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": null,
+        "4.5": null,
+        "5": null
+      },
+      "calibration_required": true
+    },
+    {
+      "id": "mg_rc_deluxe",
+      "name": "Ilford MULTIGRADE RC Deluxe",
+      "manufacturer": "Ilford",
+      "base": "rc",
+      "generation": "current",
+      "compensation_preset": "subtle",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": 1.0909090909090908,
+        "4.5": 1.0909090909090908,
+        "5": 1.0909090909090908
+      },
+      "calibration_required": false
+    },
+    {
+      "id": "mg_fb_classic",
+      "name": "Ilford MULTIGRADE FB Classic",
+      "manufacturer": "Ilford",
+      "base": "fb",
+      "generation": "current",
+      "compensation_preset": "custom",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": null,
+        "4.5": null,
+        "5": null
+      },
+      "calibration_required": true
+    },
+    {
+      "id": "other_custom",
+      "name": "Other / custom paper",
+      "manufacturer": "User defined",
+      "base": "other",
+      "generation": "custom",
+      "compensation_preset": "custom",
+      "grade_factors": {
+        "00": null,
+        "0": null,
+        "0.5": null,
+        "1": null,
+        "1.5": null,
+        "2": null,
+        "2.5": null,
+        "3": null,
+        "3.5": null,
+        "4": null,
+        "4.5": null,
+        "5": null
+      },
+      "calibration_required": true,
+      "user_defined": true
+    }
+  ],
+  "filtration_profiles": [
+    {
+      "id": "standard",
+      "name": "Standard filtration",
+      "position": "configured",
+      "manufacturer": "user_configured",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": 1.0,
+        "4.5": 1.0,
+        "5": 1.0
+      },
+      "calibration_required": false
+    },
+    {
+      "id": "under_lens",
+      "name": "Force under-lens filtration",
+      "position": "below_lens",
+      "manufacturer": "user_configured",
+      "grade_factors": {
+        "00": 1.0,
+        "0": 1.0,
+        "0.5": 1.0,
+        "1": 1.0,
+        "1.5": 1.0,
+        "2": 1.0,
+        "2.5": 1.0,
+        "3": 1.0,
+        "3.5": 1.0,
+        "4": 1.0,
+        "4.5": 1.0,
+        "5": 1.0
+      },
+      "calibration_required": true
+    }
+  ],
+  "calibration_overrides": []
+}
