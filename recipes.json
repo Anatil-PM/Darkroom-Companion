@@ -8,12 +8,12 @@
       "ei": 100,
       "developer": "510-Pyro",
       "dilution": "1:100",
-      "development_seconds": 10,
+     "development_seconds": 10,
       "agitation": {
         "type": "ilford_standard",
-        "initial_seconds": 60,
-        "interval_seconds": 60,
-        "duration_seconds": 10,
+        "initial_seconds": 5,
+        "interval_seconds": 10,
+        "duration_seconds": 2,
         "events": [],
         "attention_beep": {
           "enabled": true,
@@ -1062,9 +1062,12 @@
       ]
     }
   ],
-  "default_recipe": {
-    "film": "ZZ TEST FILM",
+ "default_recipe": {
+    "film": "HP5",
     "format": "135",
-    "ei": 100
+    "ei": 400,
+    "developer": "510-Pyro",
+    "dilution": "1:100"
+  }
   }
 }
