@@ -1,0 +1,6 @@
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+Adafruit GFX Library@1.11.11
+Adafruit ILI9341@1.6.1
+ArduinoJson@6.21.5
