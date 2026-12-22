@@ -241,7 +241,7 @@ The planner is a timing and planning aid. It does not currently control an enlar
 8. Pause/resume as required.
 9. Complete stop bath, fixer and wash as specified by the selected workflow.
 
-The recipe's `baseSeconds` value is the normal development time at the reference temperature of 20 °C.
+The recipe's `development_seconds` value is the normal development time at the reference temperature of 20 °C.
 
 At 20 °C, the original recipe time is used unchanged. At other supported temperatures, the firmware calculates a compensated developer time from the Ilford temperature-compensation chart.
 
