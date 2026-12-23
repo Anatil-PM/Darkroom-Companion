@@ -1062,12 +1062,11 @@
       ]
     }
   ],
- "default_recipe": {
+  "default_recipe": {
     "film": "HP5",
     "format": "135",
     "ei": 400,
     "developer": "510-Pyro",
     "dilution": "1:100"
-  }
   }
 }
