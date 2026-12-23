@@ -1,6 +1,6 @@
 # Darkroom Companion
 
-**Firmware:** `0.1.12.2`  
+**Firmware:** `0.1.12.3`  
 **Platform:** ESP32-S3-DevKitC-1 N16R8 (16 MB Flash, 8 MB Octal PSRAM)  
 **Development environment:** PlatformIO / Wokwi / Arduino-style C++  
 **Status:** Active development — current working baseline
@@ -9,13 +9,13 @@ Darkroom Companion is a standalone darkroom timer and photographic workflow assi
 
 The project is designed to operate independently. Home Assistant, network services, and additional hardware modules are planned as optional extensions, not requirements for normal operation.
 
-> **Current development status:** Firmware `0.1.12.2` aligns the pin map and fail-safe darkroom behaviour with the locked **ESP32-S3-DevKitC-1 N16R8** hardware plan (`Darkroom_Companion_Physical_Build_Plan_v2.md` and `diagram.json`), adds hardware TFT reset and backlight cutoff control, implements simultaneous dual-encoder `MODE` chord handling, resolves the calibration-override schema mismatch with atomic SD saves, enforces strict B&W red-only rendering, improves F-Stop Test Strip and Film display/performance efficiency, and provides a PlatformIO + Wokwi build configuration. Physical-hardware validation remains outstanding.
+> **Current development status:** Firmware `0.1.12.3` aligns the pin map and fail-safe darkroom behaviour with the locked **ESP32-S3-DevKitC-1 N16R8** hardware plan (`Darkroom_Companion_Physical_Build_Plan_v2.md` and `diagram.json`), adds hardware TFT reset and backlight cutoff control, implements simultaneous dual-encoder `MODE` chord handling, resolves the calibration-override schema mismatch with atomic SD saves, enforces strict B&W red-only rendering, improves F-Stop Test Strip and Film display/performance efficiency, and provides a PlatformIO + Wokwi build configuration. Physical-hardware validation remains outstanding.
 
 ---
 
 ## Contents
 
-- [What's new in 0.1.12.2](#whats-new-in-01122)
+- [What's new in 0.1.12.3](#whats-new-in-01122)
 - [Current capabilities](#current-capabilities)
 - [Hardware platform](#hardware-platform)
 - [Controls](#controls)
@@ -30,7 +30,7 @@ The project is designed to operate independently. Home Assistant, network servic
 
 ---
 
-## What's new in 0.1.12.2
+## What's new in 0.1.12.3
 
 - **Locked ESP32-S3 N16R8 pinout:** Vacated Octal PSRAM pins (`GPIO 35–37`) and onboard RGB LED pins (`GPIO 38`, `GPIO 48`). Relocated status/countdown LEDs to `GPIO 4–7` and Mode Selector 2 to `GPIO 15`.
 - **Hardware TFT reset & backlight control:** Added `TFT_RST` (`GPIO 8`) and `TFT_BL` (`GPIO 2`) with immediate hardware backlight shutdown in **Colour Paper** and **Invalid** modes, plus a dark-first `setup()` boot sequence (backlight stays dark until the first frame is rendered).
