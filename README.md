@@ -1,20 +1,21 @@
 # Darkroom Companion
 
-**Firmware:** `0.1.12.1`  
-**Platform:** ESP32-S3 DevKitC-1  
-**Development environment:** Wokwi / Arduino-style C++  
+**Firmware:** `0.1.12.2`  
+**Platform:** ESP32-S3-DevKitC-1 N16R8 (16 MB Flash, 8 MB Octal PSRAM)  
+**Development environment:** PlatformIO / Wokwi / Arduino-style C++  
 **Status:** Active development — current working baseline
 
-Darkroom Companion is a standalone darkroom timer and photographic workflow assistant. It combines paper exposure timing, f-stop calculations, exposure test-strip planning, dodge-and-burn planning, film-development timing and configurable darkroom equipment settings.
+Darkroom Companion is a standalone darkroom timer and photographic workflow assistant. It combines paper exposure timing, f-stop calculations, exposure test-strip planning, dodge-and-burn planning, film-development timing, and configurable darkroom equipment settings.
 
-The project is designed to operate independently. Home Assistant, network services and additional hardware modules are planned as optional extensions, not requirements for normal operation.
+The project is designed to operate independently. Home Assistant, network services, and additional hardware modules are planned as optional extensions, not requirements for normal operation.
 
-> **Current development status:** Firmware 0.1.12.1 is the current working baseline. The recent timing/display scheduling correction has been implemented and tested in Wokwi. The firmware is still under active development; physical-hardware validation remains outstanding for several functions.
+> **Current development status:** Firmware `0.1.12.2` aligns the pin map and fail-safe darkroom behaviour with the locked **ESP32-S3-DevKitC-1 N16R8** hardware plan (`Darkroom_Companion_Physical_Build_Plan_v2.md` and `diagram.json`), adds hardware TFT reset and backlight cutoff control, implements simultaneous dual-encoder `MODE` chord handling, resolves the calibration-override schema mismatch with atomic SD saves, enforces strict B&W red-only rendering, improves F-Stop Test Strip and Film display/performance efficiency, and provides a PlatformIO + Wokwi build configuration. Physical-hardware validation remains outstanding.
 
 ---
 
 ## Contents
 
+- [What's new in 0.1.12.2](#whats-new-in-01122)
 - [Current capabilities](#current-capabilities)
 - [Hardware platform](#hardware-platform)
 - [Controls](#controls)
@@ -22,9 +23,30 @@ The project is designed to operate independently. Home Assistant, network servic
 - [Darkroom configuration](#darkroom-configuration)
 - [Film recipe database](#film-recipe-database)
 - [Timing architecture](#timing-architecture)
+- [Build and simulation setup](#build-and-simulation-setup)
 - [Known limitations and outstanding issues](#known-limitations-and-outstanding-issues)
 - [Planned development](#planned-development)
 - [Build and test status](#build-and-test-status)
+
+---
+
+## What's new in 0.1.12.2
+
+- **Locked ESP32-S3 N16R8 pinout:** Vacated Octal PSRAM pins (`GPIO 35–37`) and onboard RGB LED pins (`GPIO 38`, `GPIO 48`). Relocated status/countdown LEDs to `GPIO 4–7` and Mode Selector 2 to `GPIO 15`.
+- **Hardware TFT reset & backlight control:** Added `TFT_RST` (`GPIO 8`) and `TFT_BL` (`GPIO 2`) with immediate hardware backlight shutdown in **Colour Paper** and **Invalid** modes, plus a dark-first `setup()` boot sequence (backlight stays dark until the first frame is rendered).
+- **Fail-safe dark mode selector:** Configured both selector pins (`GPIO 47`, `GPIO 15`) with `INPUT_PULLUP` for a passive ON-OFF-ON DPDT switch where **Centre OFF (`HIGH`/`HIGH`) = Colour Paper (dark/safe)**, ensuring an open switch or broken wire always fails dark.
+- **Cross-mode timer safety:** Moving the physical mode selector pauses **any** running timer (paper or film), banks elapsed time, stops the buzzer, and cuts the backlight immediately. All controls are locked out in `MODE_INVALID`; `MODE_COLOUR` remains operable with audio cues while dark.
+- **Physical dual-encoder `MODE` chord:** Pressing **Left + Right encoder switches together** triggers `MODE` (short chord = mode cycle / back / undo; long chord $\ge 1.2\text{ s}$ = long `MODE`, e.g., New Strip), matching the intended physical front panel. `GPIO 42` remains active for Wokwi simulation.
+- **Calibration override schema fixed & atomic SD saves:** Combination overrides now consistently create, edit, validate, and apply `effective_grade_factors` (preventing duplicate combinations). Saving uses verified atomic writes (`.tmp` → validate → `.bak` → `.json`) with automatic `.bak` power-loss recovery on boot; uncommitted edits stay in RAM until explicitly saved.
+- **F-Stop Test Strip, Dodge & Burn, and Film display fixes:**
+  - Interval (`1/4`, `1/2`, or `1` stop) is now displayed on the F-Stop Test Strip header alongside grade, baseline, and effective baseline.
+  - Added `*UNCAL` indicator on Dodge & Burn and F-Stop Test Strip screens when the active setup/grade has no calibrated factor (falls back to `1.0×`).
+  - Aligned F-Stop Test Strip countdown rounding (rounds up to tenths so `0.0s` never displays while running) and switched to flicker-free in-place digit updates.
+  - Tightened Dodge & Burn layout for `320×240` displays and enforced strict red-only rendering in **B&W Paper** mode (including borders/accents; no cyan highlight fills).
+  - Added clear `PAUSED` visual indication on active Film development/stop/fixer screens.
+- **Alert priority, countdown LEDs & buzzer hardening:** Final 3/2/1-second countdown alerts take priority over progress alerts (`checkAlerts()`), film stop baths remain silent, countdown LEDs reflect `>= 3`, `>= 2`, and `>= 1` seconds remaining, and `queueBeeps()` silences active tones and clamps queue length to `MAX_BEEP_QUEUE`.
+- **Efficiency & memory cleanups:** Removed duplicate full-screen clears (`tft.fillScreen`), cached all 12 active grade factors in RAM, eliminated per-loop heap `String` allocations in film agitation/timing, replaced repeated `pow()` calls with hardware-friendly math/lookup tables, and reduced SD I/O during Config Manager navigation.
+- **Rationalised data files & PlatformIO + Wokwi setup:** Fixed `mgiv_rc` Grade 4–5 factors (`2.0`) and removed double-counting on `intrepid_compact_standard` in `/darkroom_setup.json`; set default recipe in `/recipes.json` to `HP5` (135, EI 400, 510-Pyro 1:100) and fixed trailing JSON syntax; added `platformio.ini`, `wokwi.toml`, `FilmRecipe.h`, and updated `partitions.csv`.
 
 ---
 
@@ -32,274 +54,190 @@ The project is designed to operate independently. Home Assistant, network servic
 
 ### Platform and interface
 
-- ESP32-S3 DevKitC-1 target.
-- Landscape ILI9341 TFT interface.
-- Two rotary encoders with push buttons.
-- Dedicated START/STOP input.
-- Context-sensitive MODE control.
-- Two physical operating-mode selector inputs.
-- Running-status LED and three countdown LEDs.
-- Buzzer for timer and workflow alerts.
-- MicroSD storage for film recipes and darkroom configuration.
-- Core operation does not require Wi-Fi or Home Assistant.
-
-The intended physical front panel has two rotary encoders below the display and a central push control. MODE is generated by pressing both encoder buttons together in the current design.
+- ESP32-S3-DevKitC-1 N16R8 target (16 MB Flash, 8 MB Octal PSRAM).
+- Landscape ILI9341 TFT interface in Wokwi (3.5-inch ST7796U 480×320 planned for physical hardware).
+- Hardware TFT reset (`GPIO 8`) and backlight shutdown (`GPIO 2`).
+- Two rotary encoders with push buttons (`LEFT_SW` + `RIGHT_SW` simultaneous press generates `MODE` on physical hardware).
+- Dedicated `START/STOP` input (`GPIO 41`) and Wokwi-only `MODE` button (`GPIO 42`).
+- Fail-safe passive ON-OFF-ON DPDT physical operating-mode selector (`GPIO 47`, `GPIO 15`).
+- Running-status LED and three countdown LEDs (`GPIO 4–7`).
+- Passive buzzer (`GPIO 1`) for timer and workflow alerts.
+- MicroSD storage (`GPIO 14`) for `/recipes.json` and `/darkroom_setup.json`.
+- Fully standalone — no Wi-Fi or Home Assistant required.
 
 ### Paper exposure
 
-- **TIME:** Direct exposure timing.
-- **F-STOP:** Exposure adjustment using fractional-stop calculations.
-- **CALCULATOR:** Access to the supported exposure-planning tools.
-- Exposure values displayed to one decimal place while retaining greater internal calculation precision.
-- Start, pause and resume controls.
-- B&W Paper mode displays all TFT text in red.
-- Colour Paper mode suppresses the display backlight and associated LEDs.
-
-The default baseline exposure is 10.0 seconds.
+- **TIME:** Direct exposure timing (default baseline: `10.0` seconds).
+- **F-STOP:** Exposure adjustment using fractional-stop ($\frac{1}{4}$-stop) calculations.
+- **CALCULATOR:** Access to exposure-planning tools and equipment configuration.
+- Exposure values displayed to one decimal place while retaining millisecond internal precision.
+- Start, pause, and resume controls with elapsed-time banking.
+- **B&W Paper** mode renders all TFT text and UI accents strictly in red.
+- **Colour Paper** and **Invalid** modes cut the display backlight and suppress all LEDs.
 
 ### Calculator
 
-The Calculator menu currently includes:
+The Calculator menu includes:
 
-- **Dodge & Burn:** Builds an ordered exposure plan around a baseline.
-- **F-Stop Exposure Test Strip:** Produces a sequence of cumulative exposure targets and incremental exposure times.
-- **Contrast Test Strip:** Listed as unavailable; not implemented.
+- **F-Stop Dodge & Burn:** Builds an ordered exposure plan (up to 8 operations) around the grade-calibrated baseline.
+- **F-Stop Test Strip:** Produces a 7-step cumulative exposure sequence and runs incremental step exposures.
+- **Contrast Test Strip:** Listed as planned / not yet available.
+- **Enlarger & Paper Configuration:** Selects active equipment and manages profiles and combination calibration overrides.
 
-Grade selection is available in the supported calculator workflows. Grade changes are prevented while a timer is running.
-
-The F-Stop Test Strip locks the contrast grade for the duration of the strip. This is deliberate: the strip must vary exposure only, rather than changing exposure and contrast together.
+Grade selection (`00` through `5` in half-grade steps, default Grade `2`) is shared across supported calculator workflows and blocked while a timer is running. The F-Stop Test Strip locks grade, baseline, and interval once exposures are underway.
 
 ### Film development
 
-- Film recipes loaded from `/recipes.json` on microSD.
-- Recipe selection by film, format, EI and developer.
-- On-device editing of available recipe parameters.
-- Timed developer, stop-bath, fixer and wash stages.
-- Recipe-defined stop-bath and fixer workflows.
-- Pause/resume support with a dedicated paused-state display.
-- Development times displayed in minutes and seconds.
-- Manual temperature selection from 18 °C to 27 °C.
-- Ilford-chart-based developer-time compensation.
-- Interpolation between published temperature columns and reference-time rows.
-- Warning when compensated development time is below five minutes.
+- Film recipes loaded exclusively from `/recipes.json` on microSD (up to 32 recipes).
+- Selection by film, format, EI, developer, stop bath, fixer, and temperature.
+- Timed developer, stop-bath, fixer, and wash stages driven by recipe configuration.
+- Pause/resume support with clear `PAUSED` indication during timed stages.
+- Development times displayed in `MM:SS`.
+- Manual temperature selection from `18 °C` to `27 °C` (1 °C steps).
+- Ilford-chart-based developer-time compensation with bilinear interpolation across published temperature columns (`18, 19, 20, 21, 22, 24, 25, 27 °C` — interpolating `23 °C` and `26 °C`) and 30-second reference rows (`4:00` to `25:00`), rounded to the nearest 15 seconds.
+- Preserves recipe time unchanged at `20 °C`; rejects unsupported chart combinations rather than extrapolating.
+- Warning displayed when compensated development time falls below 5 minutes.
 
-Temperature compensation applies to the developer stage only. Stop-bath, fixer and wash durations remain as specified by the recipe.
+Temperature compensation applies to the developer stage only; stop-bath, fixer, and wash timings remain as defined in the recipe.
 
 ### Darkroom configuration
 
-The Configuration Manager loads `/darkroom_setup.json` from microSD.
+The Configuration Manager loads `/darkroom_setup.json` from microSD and supports:
 
-The configuration system supports the selection and configuration of:
-
-- Enlarger.
-- Paper.
-- Filtration system.
-- Grade-dependent exposure calibration factors.
-- Combination-specific calibration overrides.
-
-Calibration factors are intended to compensate for differences between nominal and effective exposure behaviour across enlarger, paper, filtration and grade combinations.
-
-**Calibration override editing and validation still have an outstanding defect.** See [Known limitations and outstanding issues](#known-limitations-and-outstanding-issues).
+- Enlarger, paper, and filtration profile selection, duplication, editing, and deletion (built-in profiles are protected from direct edit/deletion).
+- Grade-dependent exposure calibration factors (`00` to `5`).
+- Combination-specific `effective_grade_factors` overrides that replace the default `paper × filtration` product.
+- Atomic, validated saves to SD with `.bak` power-loss recovery.
+- In-RAM 12-grade factor caching (zero SD reads during redraws or grade changes) with `*UNCAL` indication when a combination falls back to `1.0×`.
 
 ---
 
 ## Hardware platform
 
-### Current development target
+### Target hardware
 
-ESP32-S3 DevKitC-1 with a 3.5-inch ILI9341 display and microSD interface.
+**ESP32-S3-DevKitC-1 N16R8** (16 MB Flash, 8 MB Octal PSRAM).  
+Wokwi simulates an ILI9341 (`320×240`) display; the physical build targets a 3.5-inch ST7796U (`480×320`) TFT with onboard microSD. See `Darkroom_Companion_Physical_Build_Plan_v2.md` for power, transistor driver, and safety wiring details.
 
-The current firmware pin allocation is:
+### Locked N16R8 GPIO allocation
 
-| Function | GPIO |
-|---|---:|
-| TFT CS | 10 |
-| TFT DC | 9 |
-| TFT SCK | 12 |
-| TFT MOSI | 11 |
-| TFT MISO | 13 |
-| microSD CS | 14 |
-| Left encoder CLK | 16 |
-| Left encoder DT | 17 |
-| Left encoder SW | 18 |
-| Right encoder CLK | 21 |
-| Right encoder DT | 39 |
-| Right encoder SW | 40 |
-| START/STOP | 41 |
-| MODE | 42 |
-| Mode selector 1 | 47 |
-| Mode selector 2 | 48 |
-| Running LED | 35 |
-| Countdown LEDs | 36, 37, 38 |
-| Buzzer | 1 |
+| Function | GPIO | Notes |
+|---|---:|---|
+| TFT CS | 10 | Shared SPI bus |
+| TFT DC / RS | 9 | Data / Command |
+| TFT RST | 8 | Hardware reset |
+| TFT Backlight (`TFT_BL`) | 2 | Drive via transistor/resistor + 10 kΩ pull-down (do not drive bare LED directly) |
+| SPI MOSI | 11 | Shared TFT & microSD |
+| SPI SCK | 12 | Shared TFT & microSD |
+| SPI MISO | 13 | Shared TFT & microSD (disconnect TFT MISO if display blocks SD) |
+| microSD CS | 14 | Shared SPI bus |
+| Left encoder CLK / DT / SW | 16 / 17 / 18 | Power KY-040 from `3.3V` only |
+| Right encoder CLK / DT / SW | 21 / 39 / 40 | Power KY-040 from `3.3V` only |
+| START / STOP | 41 | Momentary to GND (`INPUT_PULLUP`) |
+| MODE (Wokwi only) | 42 | Omitted on physical build (use Left + Right encoder chord) |
+| Mode selector 1 (`SW1`) | 47 | `INPUT_PULLUP` — DPDT Pole 1 |
+| Mode selector 2 (`SW2`) | 15 | `INPUT_PULLUP` — DPDT Pole 2 |
+| Running LED | 4 | 220–330 Ω series resistor |
+| Countdown LEDs (3s / 2s / 1s) | 5 / 6 / 7 | 220–330 Ω series resistor each |
+| Buzzer | 1 | Drive passive buzzer via NPN transistor (2N2222) |
 
-**Check the firmware pin definitions before wiring or fabricating hardware.** These are the current development allocations, not a substitute for checking the final physical board and wiring.
+`GPIO 35–37` (Octal PSRAM) and `GPIO 38`/`48` (onboard RGB LEDs) are intentionally unused.
+
+### Fail-safe physical selector truth table
+
+| Switch position | `GPIO 47` (`SW1`) | `GPIO 15` (`SW2`) | Operating mode | Backlight & LEDs |
+|---|---:|---:|---|---|
+| ON Position A | `LOW` | `HIGH` | **B&W Paper** | ON (red-only UI) |
+| **Centre OFF** | **`HIGH`** | **`HIGH`** | **Colour Paper** | **OFF (fail-safe dark)** |
+| ON Position B | `HIGH` | `LOW` | **Film** | ON |
+| *(Fault)* | `LOW` | `LOW` | **Invalid** | **OFF (fail-safe dark, controls locked)** |
 
 ---
 
 ## Controls
 
-Control actions are context-sensitive. The active screen provides additional instructions where necessary.
+Control actions are context-sensitive; the active screen displays concise control hints at the bottom.
 
 | Control | Typical function |
 |---|---|
-| Left encoder rotate | Adjust values or navigate selections |
-| Right encoder rotate | Adjust values or navigate selections |
-| Left encoder push | Confirm, enter or add an item |
-| Right encoder push | Undo/delete an item in supported screens |
-| START/STOP | Start, pause or resume a timed operation |
-| MODE | Change software mode, return to a parent menu or perform a context-sensitive action |
-| Both encoder buttons | MODE action in the current front-panel design |
-
-A long press of the right encoder button is used for grade selection in supported calculator screens.
+| Left encoder rotate | Adjust values (e.g., ±10 s in TIME, ±¼ stop in F-STOP/Dodge & Burn, interval in Test Strip) or navigate menus |
+| Right encoder rotate | Adjust baseline (±1 s), navigate steps, or edit parameter values |
+| Left encoder short press | Confirm, enter subsection, or add Dodge/Burn operation |
+| Right encoder short press | Undo last Dodge/Burn operation, cancel/reject in Test Strip, or step action in Film/Config |
+| Right encoder long press ($\ge 1.0\text{ s}$) | Cycle contrast grade in supported Calculator screens |
+| `START / STOP` | Start, pause, or resume a timed operation (also enters Step 1 from Test Strip setup) |
+| Left + Right encoder press (physical `MODE`) | Short chord: cycle software mode / back / undo step. Long chord ($\ge 1.2\text{ s}$): New Strip in Test Strip |
+| `MODE` button (`GPIO 42`, Wokwi only) | Simulates the dual-encoder `MODE` chord in Wokwi |
 
 ---
 
 ## Using the software
 
-### Physical operating modes
-
-The two physical selector inputs select the operating context:
-
-- **B&W Paper:** Paper exposure tools; TFT text is red.
-- **Film:** Film recipe and development workflow.
-- **Colour Paper:** Colour-paper operating context; display and LEDs are suppressed.
-
-Invalid selector combinations are reported rather than silently treated as a valid mode.
-
 ### TIME mode
 
-1. Select the appropriate paper operating context.
-2. Enter TIME mode.
-3. Set the baseline exposure.
-4. Press START/STOP to begin.
-5. Press START/STOP during a running exposure to pause.
-6. Press again to resume.
-
-Confirm the displayed time before starting an exposure.
+1. Set the physical selector to **B&W Paper**.
+2. Cycle to **TIME** mode.
+3. Set the baseline exposure (Left encoder: ±10 s; Right encoder: ±1 s).
+4. Press `START/STOP` to start, pause, or resume.
 
 ### F-STOP mode
 
-F-STOP mode calculates a new exposure from a baseline and a signed stop adjustment.
+Calculates exposure from the shared baseline and a signed quarter-stop adjustment (up to $\pm 8$ stops):
 
-The calculation is:
+$$t_{\mathrm{new}} = t_{\mathrm{base}} \times 2^{\Delta s}$$
 
-\[
-t_{\mathrm{new}} = t_{\mathrm{base}} \times 2^{\Delta s}
-\]
-
-Where:
-
-- \(t_{\mathrm{base}}\) is the baseline exposure.
-- \(\Delta s\) is the signed stop adjustment.
-- Positive adjustments increase exposure.
-- Negative adjustments decrease exposure.
-
-Results are displayed to one decimal place, with greater internal precision (ms) retained for eventual enlarger control timing.
+Where $t_{\mathrm{base}}$ is the baseline exposure in seconds and $\Delta s$ is the signed stop adjustment. Results are rounded to 0.1 s for display and millisecond-timed internally.
 
 ### F-Stop Exposure Test Strip
 
-The test-strip planner creates a seven-step sequence of cumulative exposure targets and the additional exposure required at each step.
+Creates a 7-step cumulative sequence centred on Step 4 (the effective baseline):
 
-1. Open **Calculator → F-Stop Exposure Test Strip**.
-2. Set the baseline exposure.
-3. Select the interval: ¼, ½ or 1 stop - lack of interval display a known issue.
-4. Review the planned sequence.
-5. Navigate between steps.
-6. Start the selected exposure.
-7. Confirm whether the resulting step is accepted or rejected.
-8. Retry rejected steps as required.
-9. Undo completed steps where supported.
-10. Start a new strip through the on-screen confirmation flow.
-
-The baseline, interval and grade are protected against changes that would invalidate an in-progress strip. Grade is locked for the entire F-Stop Test Strip workflow because the test is intended to vary exposure only.
+1. Open **Calculator → F-Stop Test Strip**.
+2. Adjust interval (`1/4`, `1/2`, or `1` stop) with Left encoder and baseline with Right encoder. Hold Right encoder ($\ge 1.0\text{ s}$) to change contrast grade before starting.
+3. Push Left encoder (or `START/STOP`) to begin the strip (locks interval, baseline, and grade).
+4. Navigate steps with either encoder and press `START/STOP` to run the incremental exposure.
+5. After each step, push Left to confirm complete or Right to reject/retry.
+6. Short `MODE` on a completed step prompts to undo it; long `MODE` ($\ge 1.2\text{ s}$) prompts to start a new strip.
 
 ### Dodge & Burn planner
 
-The planner builds an ordered exposure plan around a baseline exposure.
-
-- Negative adjustments represent **DODGES**.
-- Positive adjustments represent **BURNS**.
-- Zero represents no adjustment.
-- Multiple operations can be stored, subject to the plan limit.
-- DODGEs are performed first.
-- The make-up-to-baseline exposure follows.
-- BURNS are performed afterwards.
-- The right encoder button undoes the most recently entered operation.
-
-The planner is a timing and planning aid. It does not currently control an enlarger's light source.
+1. Open **Calculator → F-Stop Dodge & Burn**.
+2. Set baseline (Right encoder) and stop adjustment (Left encoder): negative = **DODGE**, positive = **BURN**, zero = **NO ADJUST**. Hold Right encoder to change grade.
+3. Push Left encoder to add the operation (up to 8 entries); push Right encoder to undo the most recently added operation.
+4. The plan displays all **DODGE** exposures first, then **MAKE UP TO BASE** (flagged `INVALID PLAN` if dodges exceed effective baseline), followed by **BURN** exposures and running totals.
 
 ### Film development
 
 1. Set the physical selector to **Film**.
-2. Confirm that the recipe database has loaded.
-3. Select the required film recipe and format/EI combination.
-4. Review the recipe parameters.
-5. Select the development temperature.
-6. Start the development workflow.
-7. Follow the timed stages and recipe-defined prompts.
-8. Pause/resume as required.
-9. Complete stop bath, fixer and wash as specified by the selected workflow.
+2. Select film, format, EI, developer, stop bath, fixer, and chemistry temperature (`18–27 °C`).
+3. Verify the compensated developer time (and heed any `< 5:00` warning).
+4. Press `START/STOP` to step through developer, agitation prompts, stop bath, fixer, and wash stages.
 
-The recipe's `development_seconds` value is the normal development time at the reference temperature of 20 °C.
-
-At 20 °C, the original recipe time is used unchanged. At other supported temperatures, the firmware calculates a compensated developer time from the Ilford temperature-compensation chart.
-
-### Developer temperature compensation
-
-The implementation uses the Ilford temperature-compensation chart as its tabulated reference:
-
-- [Ilford temperature-compensation chart (PDF)](https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Temperature-compensation-chart.pdf)
-- [Digitaltruth temperature-compensation reference](https://www.digitaltruth.com/devchart.php?doc=timetemp)
-
-Calculation rules:
-
-- Selectable range: 18–27 °C, in 1 °C steps.
-- Published temperature columns are used where available.
-- 23 °C and 26 °C are interpolated between adjacent published columns.
-- Reference development times are interpolated between 30-second chart rows.
-- Unsupported chart combinations are rejected rather than extrapolated.
-- Final compensated time is rounded to the nearest 15 seconds.
-- At exactly 20 °C, the recipe's original development time is retained unchanged.
-- Development times below five minutes trigger a warning; the firmware does not silently clamp the result.
-
-Temperature is selected manually. No temperature probe is currently connected.
-
-This is a chart-based guide, not a guarantee that every film/developer combination responds identically. Verify critical processes against manufacturer instructions and appropriate testing.
+Temperature compensation follows the [Ilford temperature-compensation chart (PDF)](https://www.ilfordphoto.com/wp/wp-content/uploads/2017/03/Temperature-compensation-chart.pdf) (see also [Digitaltruth](https://www.digitaltruth.com/devchart.php?doc=timetemp)).
 
 ---
 
 ## Darkroom configuration
 
-The Configuration Manager reads `/darkroom_setup.json` from the microSD card.
+Runtime equipment settings and calibration data are read from `/darkroom_setup.json` on microSD.
 
-This file contains the available enlarger, paper and filtration configuration, together with calibration data.
+- `mg_rc_deluxe` (Ilford MULTIGRADE RC Deluxe) uses subtle Grade 4–5 compensation (`1.0909×`).
+- `mgiv_rc` (Ilford MULTIGRADE IV RC) uses double Grade 4–5 compensation (`2.0×`).
+- `intrepid_compact_standard` filtration uses `1.0×` factors across all grades (`calibration_required: true`) to avoid double-counting paper compensation.
+- Papers with `null` grade factors (`mgiv_fb`, `mg_fb_classic`, `other_custom`) fall back to `1.0×` and display `*UNCAL` on calculator screens until calibrated.
+- Combination-specific `calibration_overrides` store `effective_grade_factors` per `(enlarger_id, paper_id, filtration_id)` tuple and override the default `paper × filtration` product when saved.
 
-Calibration factors are used to adjust calculated exposure times for configured combinations. Combination-specific overrides are intended to take precedence over the general paper/filtration calibration calculation.
-
-**Important:** Calibration override creation currently has a known schema mismatch. Do not rely on newly created overrides until the issue is fixed and tested. Existing configuration loading and ordinary exposure calculations should be tested independently of this unresolved feature.
-
-Keep a backup of a known-good configuration file before making changes.
+Keep a backup of `/darkroom_setup.json` before making major changes.
 
 ---
 
 ## Film recipe database
 
-The film workflow reads `/recipes.json` from the microSD card. The file on the simulated or physical card is the runtime source; editing a separate offline copy does not update the device.
+Runtime film recipes are read from `/recipes.json` (`schema_version: 2`, `reference_temperature_c: 20`) on microSD.
 
-For Wokwi:
-
-1. Edit the intended `recipes.json`.
-2. Upload or replace it in the simulated microSD filesystem.
-3. Restart the simulation if necessary.
-4. Check serial output for successful recipe loading and the expected recipe count.
-5. Confirm the intended recipe is available on the device.
-
-The current tested recipe setup uses `schema_version: 2` and a reference temperature of 20 °C.
-
-Recipe data controls the development parameters and workflow stages. Stop-bath and fixer behaviour is not universally hard-coded in firmware.
-
-Keep a backup of a known-good recipe file before editing. Test new recipes before relying on them for important film.
+- Default recipe: `HP5`, `135`, `EI 400`, `510-Pyro` (`1:100`).
+- Includes `ZZ TEST FILM` with shortened timings for rapid workflow testing.
+- Changes made offline must be copied to the physical or simulated microSD card and the device restarted.
 
 ---
 
@@ -307,178 +245,92 @@ Keep a backup of a known-good recipe file before editing. Test new recipes befor
 
 ### Current software timing
 
-Firmware 0.1.12.1 includes a timing/display scheduling correction.
+Firmware `0.1.12.2` builds on the deferred rendering and scheduling architecture from `0.1.12.1`:
 
-Previously, a slow TFT redraw immediately after starting an exposure could delay the first timer update. That delay could be deducted from the intended exposure, causing the displayed countdown to start below the configured time.
+- Screen redraws (`screenDirty`, `filmPanelDirty`, `timeDirty`) are deferred to `renderScreen()` at the end of `loop()`.
+- Timers render their initial running state before `lastTick = millis()` starts counting; pause and physical mode changes call `bankElapsed()` so elapsed time is never lost or over-counted.
+- Active calibration factors are pre-cached in RAM for all 12 grades so neither redraws nor grade switches touch the microSD card.
 
-The correction:
+### Next architectural milestone
 
-- Defers normal screen rendering until the end of the main loop.
-- Starts the timer before subsequent display rendering.
-- Avoids synchronous screen drawing in the critical countdown path.
-- Banks elapsed time when pausing.
-- Caches calibration data rather than reading the SD card during redraw.
+The next phase of development will break this monolithic `.ino` sketch into separate, testable C++ modules—starting with an isolated `ExposureTimer` component—followed by Input, Display, Configuration, Recipe Store, Film Workflow, and Calculator modules.
 
-A test using a configured exposure of 3536 ms confirmed that the first timer update occurred with a 0 ms delay. The countdown then displayed the expected rounded-up tenths, beginning at 3.6 seconds.
+**No automatic enlarger switching is currently implemented.** Hardware timer output accuracy and isolated mains/LED switching must be built and verified with measurement equipment before connecting an enlarger.
 
-### Planned timing improvements
+---
 
-The timing engine is now a priority for architectural separation from the main firmware.
+## Build and simulation setup
 
-The planned `ExposureTimer` module will separate timing responsibilities from the display, recipe, configuration and calculator code.
+### PlatformIO + VS Code + Wokwi
 
-The longer-term design is intended to ensure that display rendering, serial output, SD-card access, networking and other peripheral activity cannot interfere with the actual exposure deadline.
+The repository includes `platformio.ini` and `wokwi.toml`:
 
-This work has not yet been implemented as a separate module. Firmware 0.1.12.1 still uses the existing integrated software architecture.
-
-**No automatic enlarger switching is currently implemented.** Hardware timing accuracy and output switching will require dedicated hardware implementation and measurement before connection to an enlarger.
+- **Wokwi simulation environment:** `[env:esp32-s3-devkitc-1]` (default build output `.pio/build/esp32-s3-devkitc-1/firmware.bin` matched by `wokwi.toml`).
+- **Physical N16R8 hardware environment:** `[env:esp32-s3-n16r8-hardware]` (16 MB Flash, 8 MB Octal PSRAM `qio_opi`).
+- **Pinned libraries (`platformio.ini` / `libraries.txt`):**
+  - `Adafruit GFX Library@1.11.11`
+  - `Adafruit ILI9341@1.6.1`
+  - `ArduinoJson@6.21.5`
+- **Build for Wokwi:** `pio run -e esp32-s3-devkitc-1`
+- **Build for N16R8 hardware:** `pio run -e esp32-s3-n16r8-hardware`
+- **Simulate:** Open in VS Code with the Wokwi extension (`wokwi.toml` loads `.pio/build/esp32-s3-devkitc-1/firmware.bin` and `diagram.json`).
 
 ---
 
 ## Known limitations and outstanding issues
 
-1. **Calibration override schema mismatch.** Creating an override currently writes `grade` and `factor`, while validation and exposure calculation expect `effective_grade_factors`. This can cause configuration validation to fail and prevent the edited factor from being applied. Logged for an isolated fix after the timing work.
-2. **Contrast Test Strip is not implemented.** It remains visible as unavailable in the Calculator menu.
-3. **Paper timer pause/resume needs physical validation.** The logic is present, but Wokwi timing is not a substitute for testing on the actual ESP32-S3.
-4. **No automatic enlarger exposure control.** The device currently provides timing and planning; mains switching and LED-source control are future work.
-5. **No Home Assistant integration.** The current device is standalone.
-6. **Temperature is selected manually.** No connected temperature probe is available.
-7. **Physical validation remains necessary.** Wokwi tests do not replace checks of the actual display, encoders, selector wiring, buzzer, LEDs, microSD interface, power supply and enclosure.
-8. **Recipe changes must be uploaded to the microSD card.** Editing an offline file alone does not change the runtime database.
-9. **The firmware remains relatively monolithic.** Timing, display, recipe, configuration and calculator responsibilities are still held in a large main firmware file. Separation into modules is planned.
-10. **No display of interval in f-stop exposure test strip mode.
-11. **3-position ON-OFF-OFF latched 6-terminal switch simulated in Wokwi with 2x 2 position sliders.
-12. **Double press of the encoders impossible in Wokwi - simulated via a mode button not planned for the physical build.
+1. **Contrast Test Strip is not implemented:** Remains visible as planned/unavailable in the Calculator menu.
+2. **Paper timer pause/resume needs physical validation:** Logic is implemented, but Wokwi emulation speed is not a substitute for real ESP32-S3 testing.
+3. **No automatic enlarger control:** Mains SSR switching and RGB variable-contrast LED head control are planned future modules.
+4. **No Home Assistant / MQTT integration:** Device is currently standalone.
+5. **Manual temperature selection:** No temperature probe is currently connected.
+6. **Physical hardware validation outstanding:** Confirm actual ST7796U driver/orientation, backlight transistor cutoff, photographic fog testing, encoder debounce, DPDT wiring, microSD sharing, and buzzer driver on bench hardware.
+7. **Monolithic firmware structure:** All subsystems currently reside in `Darkroom-Companion-0.1.12.2.ino` (modularisation is the next project).
+8. **Wokwi simulator approximations:** The 3-position ON-OFF-ON DPDT selector is simulated with two slide switches (`sel1`, `sel2`), and simultaneous encoder presses are simulated via a dedicated `MODE` button on `GPIO 42` (omitted on the physical build).
 
 ---
 
 ## Planned development
 
-The following are design plans, not current capabilities.
-
-### 1. Timing module
-
-Highest priority:
-
-- Extract timing logic into `ExposureTimer.h` and `ExposureTimer.cpp`.
-- Define a controlled interface for start, pause, resume, stop and timer-state access.
-- Separate critical timing responsibilities from display and peripheral code.
-- Preserve existing TIME, F-STOP, calculator and film behaviour during extraction.
-- Progress towards hardware-timer-driven output switching.
-- Verify real output timing with measurement equipment before connecting an enlarger.
-
-### 2. Calibration override correction
-
-- Resolve the `grade`/`factor` versus `effective_grade_factors` schema mismatch.
-- Ensure overrides save correctly.
-- Ensure saved overrides reload correctly.
-- Validate the configuration after an override is created.
-- Confirm the selected factor is actually used in exposure calculations.
-
-This is intended as a separate change from the timing module work.
-
-### 3. Progressive firmware modularisation
-
-Separate the remaining areas one at a time, without changing behaviour in the extraction step:
-
-- Configuration management.
-- Film recipe management.
-- Display and rendering.
-- Input handling.
-- Calculator and exposure-planning logic.
-
-### 4. Split-grade printing assistant
-
-Proposed starting workflow:
-
-1. Make a Grade 2 exposure test to establish a baseline.
-2. Determine the shadow exposure/contrast requirement.
-3. Determine the highlight exposure/contrast requirement.
-4. Calculate a suggested initial split-grade exposure.
-
-Sensor-assisted analysis of a projected negative is exploratory and is not a validated capability.
-
-### 5. Session and chemistry tracking
-
-- Session history, including number of strips and prints.
-- Print-size recording.
-- Chemistry usage and exhaustion tracking.
-- User-defined presets and reusable workflows.
-- User-defined film recipes and easier recipe management.
-- A step-complete workflow for enlargers that are not electrically connected.
-- Repeat support with sensible limits.
-
-### 6. Optional Home Assistant integration
-
-- MQTT communication.
-- Session and print history reporting.
-- Chemistry tracking and notifications.
-- Device status and environmental data reporting.
-
-The device must remain fully useful when Home Assistant or the network is unavailable.
-
-### 7. Modular hardware extensions
-
-Potential add-on modules, connected through modular wiring where appropriate:
-
-- **Enlarger mains switching:** appropriately isolated solid-state relay or equivalent.
-- **Enlarger LED control:** independent red, green and blue LED channel control for a custom variable-contrast light source.
-- **Environmental monitoring:** separate sensor module; SEN54-class VOC/particulate sensor is a candidate.
-- **Negative analysis:** separate print-analysis module; AS7341-class spectral sensor is a candidate.
-
-These are proposed modules and candidate components, not confirmed or implemented hardware.
+1. **Modularise the firmware:** Split the monolithic `.ino` into dedicated components (`ExposureTimer`, `DisplayManager`, `InputManager`, `DarkroomConfig`, `RecipeStore`, `FilmWorkflow`, `CalculatorEngine`, `Buzzer`).
+2. **Hardware-backed `ExposureTimer`:** Isolate exposure deadlines from display, SD, and future network tasks; progress toward verified hardware-timer output switching.
+3. **Contrast Test Strip & Split-Grade printing assistant.**
+4. **Session and chemistry tracking:** Print/strip logs, print sizes, chemistry exhaustion, user presets, and step-complete workflows for unconnected enlargers.
+5. **Optional Home Assistant integration (MQTT):** Telemetry and logging while preserving full offline operation.
+6. **Modular hardware extensions:** Isolated SSR enlarger switching, RGB LED head control, environmental monitoring (e.g., SEN54-class), and exploratory spectral negative analysis (e.g., AS7341-class).
 
 ---
 
 ## Build and test status
 
-### Current baseline: 0.1.12.1
-
-The following recent work has been implemented and tested in Wokwi:
+### Current baseline: `0.1.12.2`
 
 | Area | Status |
 |---|---|
-| ESP32-S3 firmware baseline | Current |
-| Film recipe loading | PASS |
-| Film workflow and recipe-defined stages | PASS in prior regression tests |
-| Film temperature compensation | PASS in prior acceptance tests |
-| Calculator navigation and Dodge & Burn | PASS in prior regression tests |
-| F-Stop Test Strip grade lock | Implemented |
-| F-Stop timer start delay correction | PASS |
-| First timer update immediately after start | PASS |
-| Countdown display precision | PASS |
-| Deferred screen rendering | Implemented |
-| Calibration override creation and application | Known defect — unresolved |
-| Separate ExposureTimer module | Planned — not yet extracted |
-| Physical enlarger switching | Not implemented |
-
-The timing correction was verified using a 3536 ms exposure. Serial output confirmed that the first timer update occurred immediately, with the countdown beginning at the correct rounded-up display value.
-
-Earlier accepted regression work includes calculator navigation, Dodge & Burn state retention, film recipe loading, film workflow stages, temperature selection, temperature interpolation, compensated developer timing and preservation of recipe-defined stop-bath/fixer/wash timings.
+| ESP32-S3 N16R8 pin map & `diagram.json` alignment | Current |
+| Hardware `TFT_RST` (GPIO 8) & `TFT_BL` (GPIO 2) cutoff | Implemented |
+| Fail-safe dark DPDT mode selector & cross-mode pause | Implemented |
+| Dual-encoder `MODE` chord (`LEFT_SW + RIGHT_SW`) | Implemented |
+| B&W Paper red-only UI compliance (`uiColor`) | Implemented |
+| F-Stop Test Strip interval display & `*UNCAL` flag | Implemented |
+| F-Stop Test Strip rounding & flicker-free digit redraw | Implemented |
+| Calibration override creation, validation & application (`effective_grade_factors`) | Implemented |
+| Atomic config save & `.bak` power-loss recovery | Implemented |
+| Countdown LEDs (3s / 2s / 1s) & alert priority | Fixed |
+| Deferred screen rendering & 12-grade RAM calibration cache | Implemented |
+| Film recipe loading, workflow, `PAUSED` display & Ilford temp compensation | Implemented |
+| PlatformIO + Wokwi build configuration | Configured |
+| Separate component modules (`ExposureTimer`, etc.) | Next project |
+| Physical ST7796U hardware & photographic fog testing | Pending hardware build |
 
 ### Before physical use
 
-- Check wiring against the current firmware pin map.
-- Verify the actual display driver, resolution and orientation.
-- Test both encoders and all button combinations.
-- Test selector positions and invalid-selector handling.
-- Test LEDs and buzzer outputs.
-- Verify microSD mounting and recipe loading with the actual card.
-- Test paper timer pause/resume on physical hardware.
-- Complete red-filter safety testing, including reed-switch sensing, override behaviour, backlight control and photographic fog tests.
-- Verify timing using suitable measurement equipment before relying on it for critical exposure work.
+- Follow `Darkroom_Companion_Physical_Build_Plan_v2.md` stage-by-stage and disconnect USB before changing wiring.
+- Verify TFT `VCC` rating and backlight `LED` pin driver circuitry (`GPIO 2` must not directly drive a ~95 mA backlight).
+- Confirm physical backlight darkness in **Colour Paper** mode and perform photographic fog tests before exposing paper.
+- Verify all GPIO allocations, encoders, DPDT switch continuity, microSD mounting (disconnect TFT `MISO` if it blocks SD), LEDs, and buzzer transistor driver.
 - Do not connect an enlarger to an unvalidated switching circuit.
 
 ---
 
-## Development principles
-
-- Preserve known-good behaviour when adding or extracting components.
-- Make one functional change at a time.
-- Compile and test after each change.
-- Keep timing-critical work independent of display and peripheral operations.
-- Keep Home Assistant and network services optional.
-- Do not describe planned features as implemented until they have passed acceptance testing.
-- Maintain a clear distinction between Wokwi verification and physical-hardware validation.
-
-**Current source baseline:** `Darkroom-Companion-0.1.12.1.ino`
+**Current source baseline:** `Darkroom-Companion-0.1.12.2.ino` + `FilmRecipe.h`
