@@ -1,7 +1,7 @@
 # Darkroom Companion — Physical Build Plan (v2)
 
 **Document status:** Locked N16R8 wiring plan (matches `v0.2.1 wiring diagram.json`)  
-**Target hardware:** **ESP32-S3-DevKitC-1 N16R8** (16 MB Flash, 8 MB Octal PSRAM), 3.5-inch ST7796U 480×320 TFT with microSD, two KY-040 rotary encoders, DPDT ON-OFF-ON mode selector, LEDs, and passive buzzer.
+**Target hardware:** **ESP32-S3-DevKitC-1 N16R8** (16 MB Flash, 8 MB Octal PSRAM), 3.5-inch ST7796U 480×320 TFT with microSD, two KY-040 rotary encoders, DPDT ON-OFF-ON mode selector, LEDs, and passive electromagnetic buzzer.
 
 > **Important:** Confirm the TFT manual (VCC input range and backlight `LED` pin requirements) and your exact 2N2222 transistor package pinout before applying power. Always disconnect USB power before changing wires.
 
@@ -22,7 +22,7 @@ Use one regulated **5V USB-C power supply** (rated 2A) connected to the ESP32-S3
 | `5V` | TFT `VCC` | **Only after confirming the TFT manual/silkscreen accepts 5V** (look for an onboard 3.3V regulator such as `AMS1117` / `662K`). If 3.3V-only, connect to `3V3`. |
 | `GND` | TFT `GND` | Common ground |
 | `3V3` | Both KY-040 `VCC` pins | **Never power KY-040 modules from 5V** (their pull-ups would feed 5V into 3.3V ESP32-S3 GPIOs). |
-| `5V` | Buzzer positive (`+`) | Switched on low side by 2N2222 NPN transistor with flyback diode |
+| `5V` | Buzzer positive (`+`) | Switched on low side by 2N2222 NPN transistor with a second 2N2222 acting as a flyback diode |
 | `GND` | All peripheral grounds | All grounds must be tied together |
 
 **Power-safety note:** Do not feed an external 5V supply onto the ESP32-S3 `5V` pin while USB is plugged in unless backfeed protection is confirmed.
@@ -133,7 +133,17 @@ If the lever direction feels reversed after mounting, swap `A1`/`B1` and `A2`/`B
 
 ---
 
-## 6. Status & Countdown LEDs
+## 6. Buzzer
+
+Buzzer is connected to GPIO 1 via a 2N2222 transistor. Due to lack of diodes in initial build plan, currently planning to use the base-to-collector junction of an additional 2N2222 to protect the transistor driving the buzzer. This will be idenitfied via multimeter (instructions below) with the base leg acting as the positive end. I must clarify how this is wired.
+
+1. Find the base. Put the red probe on one leg and touch the black to each of the other two. The base is the leg that gives a reading (about 0.6 to 0.7 V) to both.
+2. Tell collector from emitter. Keep red on the base and compare the two readings. The emitter is usually slightly higher and the collector slightly lower. The difference may be only a few millivolts.
+3. Double-check if you can. If your meter has an hFE socket, insert the transistor as NPN. The orientation that gives the much bigger number (typically 100 or more) has the pins right.
+
+---
+
+## 7. Status & Countdown LEDs
 
 All four LEDs are moved onto general-purpose GPIOs completely clear of the N16R8's Octal PSRAM (`GPIO 35–37`) and onboard RGB LEDs (`GPIO 38` / `GPIO 48`).
 
